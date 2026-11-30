@@ -142,7 +142,7 @@ Each command hands off to one of the agents below. You can also call an agent di
 
 The `massdriver` skill holds the bundle patterns, references and snippets the agents work from. The agents load it first, and any agent can pick it up when you work with `massdriver.yaml`, `bundles/`, `resource-type/`, `platforms/` or `projects/`.
 
-The `topology` skill finds the topology of each project: its canvas, what its environments stand for, its short-lived environments, and the projects it gets resources from. Any agent can pick it up when you ask which bundles go in which project or what environments a project needs. It writes a `blueprint.yaml` for each project in a pre-alpha format that Massdriver does not read yet. After you approve the result, it creates the projects through the MCP server.
+The `topology` skill finds the topology of each project: its canvas, what its environments stand for, its short-lived environments, and the projects it gets resources from. Any agent can pick it up when you ask which bundles go in which project or what environments a project needs. After you approve the result, it creates the projects and environments through the MCP server, if you have access.
 
 ## Safety guard
 

@@ -36,7 +36,7 @@
   },
   "claudePlugin": {
     "repository": "https://github.com/massdriver-cloud/claude-plugins.git",
-    "ref": "faef3cdb81adcdf4ceef27bcf7b2a3f6016f6b79",
+    "ref": "669a45c3a9379a3b97b769b9692390ca5cd96ab2",
     "path": "massdriver"
   },
   "scripts": {
