@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 // @ts-expect-error plain JS build script
-import { assertAllRulesUsed, checkSkill, rewrite, translateAgent, translateCommand } from "../scripts/translate.mjs"
+import { assertAllRulesUsed, checkSkill, rewrite, translateAgent, translateCommand, translateSkill } from "../scripts/translate.mjs"
 
 describe("translateAgent", () => {
   it("maps Claude agent frontmatter to an opencode subagent", () => {
@@ -65,5 +65,29 @@ describe("checkSkill", () => {
   it("fails the build on a description opencode rejects", () => {
     expect(() => checkSkill("topology", skill("topology", '""'))).toThrow(/description/)
     expect(() => checkSkill("topology", skill("topology", "x".repeat(1025)))).toThrow(/description/)
+  })
+})
+
+describe("translateSkill", () => {
+  const skill = (name: string) => `---\nname: ${name}\ndescription: Does a thing.\n---\n\n# Body\nname: stays\n`
+
+  it("adds the massdriver- prefix to the name", () => {
+    expect(translateSkill("topology", skill("topology"))).toEqual([
+      "massdriver-topology",
+      "---\nname: massdriver-topology\ndescription: Does a thing.\n---\n\n# Body\nname: stays\n",
+    ])
+  })
+
+  it("keeps the massdriver skill name", () => {
+    expect(translateSkill("massdriver", skill("massdriver"))[0]).toBe("massdriver")
+  })
+
+  it("uses the prefixed name in an agent's skill preamble", () => {
+    const [, agent] = translateAgent(
+      "x.md",
+      "---\nname: x\ndescription: X.\nskills:\n  - massdriver\n  - topology\n---\n\nBody\n",
+      new Set(),
+    )
+    expect(agent.prompt).toMatch(/^Before anything else, load the `massdriver`, `massdriver-topology` skills/)
   })
 })

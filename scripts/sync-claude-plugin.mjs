@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process"
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { assertAllRulesUsed, checkSkill, translateAgent, translateCommand } from "./translate.mjs"
+import { assertAllRulesUsed, translateAgent, translateCommand, translateSkill } from "./translate.mjs"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
@@ -54,13 +54,13 @@ const skills = readdirSync(join(plugin, "skills"), { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
   .sort()
-for (const skill of skills) {
-  checkSkill(skill, readFileSync(join(plugin, "skills", skill, "SKILL.md"), "utf8"))
-}
-
 mkdirSync(dist, { recursive: true })
 rmSync(join(dist, "skills"), { recursive: true, force: true })
-cpSync(join(plugin, "skills"), join(dist, "skills"), { recursive: true })
+for (const skill of skills) {
+  const [name, markdown] = translateSkill(skill, readFileSync(join(plugin, "skills", skill, "SKILL.md"), "utf8"))
+  cpSync(join(plugin, "skills", skill), join(dist, "skills", name), { recursive: true })
+  writeFileSync(join(dist, "skills", name, "SKILL.md"), markdown)
+}
 
 mkdirSync(join(dist, "bin"), { recursive: true })
 cpSync(join(plugin, "scripts", "run-mcp-server.sh"), join(dist, "bin", "run-mcp-server.sh"))
