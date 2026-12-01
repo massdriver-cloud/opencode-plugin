@@ -71,6 +71,24 @@ export function translateAgent(fileName, markdown, hits) {
   ]
 }
 
+// Skills are copied verbatim, and opencode skips a skill whose frontmatter breaks
+// its rules instead of failing, so check them here.
+const SKILL_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+export function checkSkill(dirName, markdown) {
+  const { data } = splitFrontmatter(markdown)
+  if (data.name !== dirName) {
+    throw new Error(`Skill ${dirName}: frontmatter name '${data.name}' must match its directory name`)
+  }
+  if (!SKILL_NAME.test(dirName) || dirName.length > 64) {
+    throw new Error(`Skill ${dirName}: name must be 1-64 lowercase letters, digits and single hyphens`)
+  }
+  const description = typeof data.description === "string" ? data.description.trim() : ""
+  if (description.length === 0 || description.length > 1024) {
+    throw new Error(`Skill ${dirName}: description must be 1-1024 characters`)
+  }
+}
+
 export function translateCommand(fileName, markdown, hits) {
   const { data, body } = splitFrontmatter(markdown)
   const name = COMMAND_PREFIX + (data.name ?? fileName.replace(/\.md$/, ""))

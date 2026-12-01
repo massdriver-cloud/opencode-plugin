@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 // @ts-expect-error plain JS build script
-import { assertAllRulesUsed, rewrite, translateAgent, translateCommand } from "../scripts/translate.mjs"
+import { assertAllRulesUsed, checkSkill, rewrite, translateAgent, translateCommand } from "../scripts/translate.mjs"
 
 describe("translateAgent", () => {
   it("maps Claude agent frontmatter to an opencode subagent", () => {
@@ -43,5 +43,27 @@ describe("rewrite", () => {
 
   it("fails the build when a rule stops matching upstream", () => {
     expect(() => assertAllRulesUsed(new Set(["Bash tool"]))).toThrow(/matched nothing/)
+  })
+})
+
+describe("checkSkill", () => {
+  const skill = (name: string, description = "Does a thing.") =>
+    `---\nname: ${name}\ndescription: ${description}\n---\n\n# Body\n`
+
+  it("accepts a skill opencode can load", () => {
+    expect(() => checkSkill("topology", skill("topology"))).not.toThrow()
+  })
+
+  it("fails the build when the name does not match the directory", () => {
+    expect(() => checkSkill("topology", skill("topologies"))).toThrow(/must match its directory/)
+  })
+
+  it("fails the build on a name opencode rejects", () => {
+    expect(() => checkSkill("Topology", skill("Topology"))).toThrow(/lowercase/)
+  })
+
+  it("fails the build on a description opencode rejects", () => {
+    expect(() => checkSkill("topology", skill("topology", '""'))).toThrow(/description/)
+    expect(() => checkSkill("topology", skill("topology", "x".repeat(1025)))).toThrow(/description/)
   })
 })

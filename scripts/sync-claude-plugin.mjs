@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process"
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { assertAllRulesUsed, translateAgent, translateCommand } from "./translate.mjs"
+import { assertAllRulesUsed, checkSkill, translateAgent, translateCommand } from "./translate.mjs"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
@@ -49,6 +49,14 @@ const commands = Object.fromEntries(
   ),
 )
 assertAllRulesUsed(hits)
+
+const skills = readdirSync(join(plugin, "skills"), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort()
+for (const skill of skills) {
+  checkSkill(skill, readFileSync(join(plugin, "skills", skill, "SKILL.md"), "utf8"))
+}
 
 mkdirSync(dist, { recursive: true })
 rmSync(join(dist, "skills"), { recursive: true, force: true })
