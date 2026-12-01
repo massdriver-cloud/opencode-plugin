@@ -2,7 +2,7 @@
 
 Build and ship infrastructure on [Massdriver](https://massdriver.cloud) from [opencode](https://opencode.ai). Describe what you need and opencode designs the bundle, deploys it to a throwaway environment, and iterates until it works and passes compliance. It drives Massdriver through the [Massdriver MCP server](https://github.com/massdriver-cloud/mcp-server), and a safety guard keeps it away from production.
 
-This is the opencode version of the [Massdriver Claude Code plugin](https://github.com/massdriver-cloud/claude-plugins). Both use the same skill, agents and commands.
+This is the opencode version of the [Massdriver Claude Code plugin](https://github.com/massdriver-cloud/claude-plugins). Both use the same skills, agents and commands.
 
 ## Requirements
 
@@ -45,7 +45,7 @@ Check that everything loaded:
 ```bash
 opencode mcp list      # massdriver should show as connected
 opencode agent list    # massdriver-architect, massdriver-bundle-dev, ...
-opencode debug skill   # includes massdriver
+opencode debug skill   # includes massdriver and massdriver-topology
 ```
 
 ## Credentials
@@ -138,9 +138,11 @@ Each command hands off to one of the agents below. You can also call an agent di
 - `massdriver-resource-import` adopts existing cloud resources.
 - `massdriver-architect` turns an app idea into a governed Massdriver project.
 
-## Skill
+## Skills
 
 The `massdriver` skill holds the bundle patterns, references and snippets the agents work from. The agents load it first, and any agent can pick it up when you work with `massdriver.yaml`, `bundles/`, `resource-type/`, `platforms/` or `projects/`.
+
+The `massdriver-topology` skill finds the topology of each project: its canvas, what its environments stand for, its short-lived environments, and the projects it gets resources from. Any agent can pick it up when you ask which bundles go in which project or what environments a project needs. After you approve the result, it creates the projects and environments through the MCP server, if you have access. The safety guard blocks environments whose id matches the production pattern, so you create those in the Massdriver UI.
 
 ## Safety guard
 
@@ -193,9 +195,9 @@ npm run build   # fetches content from claude-plugins, then compiles
 npm test
 ```
 
-The skill, agents, commands and the MCP launcher script come from [massdriver-cloud/claude-plugins](https://github.com/massdriver-cloud/claude-plugins) at the commit pinned in `package.json` under `claudePlugin.ref`. `npm run build` fetches that commit into `.cache/` and writes:
+The skills, agents, commands and the MCP launcher script come from [massdriver-cloud/claude-plugins](https://github.com/massdriver-cloud/claude-plugins) at the commit pinned in `package.json` under `claudePlugin.ref`. `npm run build` fetches that commit into `.cache/` and writes:
 
-- `dist/skills/` as an exact copy of the Claude plugin's `skills/`
+- `dist/skills/` from the Claude plugin's `skills/`, with each skill except `massdriver` renamed to `massdriver-<name>`
 - `dist/bin/run-mcp-server.sh` as an exact copy of its MCP launcher
 - `dist/content.json` with the agents and commands in opencode's format
 

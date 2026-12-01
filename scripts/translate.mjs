@@ -51,7 +51,7 @@ export function assertAllRulesUsed(hits) {
 
 function skillPreamble(skills) {
   if (!Array.isArray(skills) || skills.length === 0) return ""
-  const names = skills.map((skill) => `\`${skill}\``).join(", ")
+  const names = skills.map((skill) => `\`${skillName(skill)}\``).join(", ")
   return `Before anything else, load the ${names} skill${skills.length > 1 ? "s" : ""} with the skill tool.\n\n`
 }
 
@@ -69,6 +69,38 @@ export function translateAgent(fileName, markdown, hits) {
       prompt: skillPreamble(data.skills) + rewrite(body.trim(), hits) + "\n",
     },
   ]
+}
+
+// Skills are copied verbatim, and opencode skips a skill whose frontmatter breaks
+// its rules instead of failing, so check them here.
+const SKILL_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+export function checkSkill(dirName, markdown) {
+  const { data } = splitFrontmatter(markdown)
+  if (data.name !== dirName) {
+    throw new Error(`Skill ${dirName}: frontmatter name '${data.name}' must match its directory name`)
+  }
+  if (!SKILL_NAME.test(dirName) || dirName.length > 64) {
+    throw new Error(`Skill ${dirName}: name must be 1-64 lowercase letters, digits and single hyphens`)
+  }
+  const description = typeof data.description === "string" ? data.description.trim() : ""
+  if (description.length === 0 || description.length > 1024) {
+    throw new Error(`Skill ${dirName}: description must be 1-1024 characters`)
+  }
+}
+
+// opencode has no plugin namespace, so skills take the agent prefix to avoid
+// clashing with other skills the user has installed.
+export function skillName(dirName) {
+  return dirName === "massdriver" ? dirName : AGENT_PREFIX + dirName
+}
+
+export function translateSkill(dirName, markdown) {
+  checkSkill(dirName, markdown)
+  const name = skillName(dirName)
+  const out = markdown.replace(/^name:.*$/m, `name: ${name}`)
+  checkSkill(name, out)
+  return [name, out]
 }
 
 export function translateCommand(fileName, markdown, hits) {
