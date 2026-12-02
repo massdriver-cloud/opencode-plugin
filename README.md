@@ -140,7 +140,7 @@ Each command hands off to one of the agents below. You can also call an agent di
 
 ## Skills
 
-The `massdriver` skill holds the bundle patterns, references and snippets the agents work from. The agents load it first, and any agent can pick it up when you work with `massdriver.yaml`, `bundles/`, `resource-type/`, `platforms/` or `projects/`.
+The `massdriver` skill holds the bundle patterns, references and snippets the agents work from. The agents load it first, and any agent can pick it up when you work with `massdriver.yaml`, `bundles/`, `resource-type/`, `platforms/` or `projects/`. Its references cover provider and deletion protection patterns for AWS, GCP, Azure and Kubernetes, deploy order from bundle dependencies, grants, environment defaults and remote references, importing credentials in the Massdriver UI, teardown, and stash widgets.
 
 The `massdriver-topology` skill finds the topology of each project: its canvas, what its environments stand for, its short-lived environments, and the projects it gets resources from. Any agent can pick it up when you ask which bundles go in which project or what environments a project needs. After you approve the result, it creates the projects and environments through the MCP server, if you have access. The safety guard blocks environments whose id matches the production pattern, so you create those in the Massdriver UI.
 
